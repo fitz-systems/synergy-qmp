@@ -8,7 +8,7 @@ import { adminRole, sessionShellStaleSeconds } from "@/constants/auth";
 import type { Locale } from "@/i18n/config";
 import { getLocale } from "@/i18n/dictionaries";
 import { auth } from "@/lib/auth";
-import { sessionUser } from "@/lib/helpers/auth";
+import { resetLinkRedirect, sessionUser } from "@/lib/helpers/auth";
 import { localizedHref } from "@/lib/helpers/routes";
 import { prisma } from "@/lib/prisma";
 import type { LoginCredentials, SessionUser } from "@/types/auth";
@@ -21,8 +21,8 @@ export async function signOut() {
   await auth.api.signOut({ headers: await headers() });
 }
 
-export async function requestPasswordResetLink(email: string, locale: Locale) {
-  await auth.api.requestPasswordReset({ body: { email, redirectTo: localizedHref(locale, "resetPassword") }, headers: await headers() });
+export async function requestPasswordResetLink(email: string, locale: Locale, newStudent = false) {
+  await auth.api.requestPasswordReset({ body: { email, redirectTo: resetLinkRedirect(locale, newStudent) }, headers: await headers() });
 }
 
 export async function resetPasswordWithToken(token: string, newPassword: string) {

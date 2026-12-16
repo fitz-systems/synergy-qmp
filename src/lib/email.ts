@@ -28,7 +28,7 @@ export async function sendPasswordResetEmail(user: AuthUserProfile, url: string,
   await sendEmail({ to: user.email, ...linkEmail(dict.emails.passwordReset, { name: user.firstName ?? "", url }) });
 }
 
-export async function sendWelcomeEmail(user: AuthUserProfile, url: string, locale: Locale) {
+export async function sendWelcomeEmail(user: AuthUserProfile, url: string, locale: Locale, copyStaff: boolean) {
   const dict = await getDictionaryFor(locale);
-  await sendEmail({ to: user.email, bcc: process.env.WELCOME_EMAIL_BCC || undefined, ...linkEmail(dict.emails.welcome, { name: user.firstName ?? "", url }) });
+  await sendEmail({ to: user.email, bcc: copyStaff ? process.env.WELCOME_EMAIL_BCC || undefined : undefined, ...linkEmail(dict.emails.welcome, { name: user.firstName ?? "", url }) });
 }

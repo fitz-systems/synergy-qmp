@@ -1,5 +1,5 @@
 import { APIError } from "better-auth/api";
-import { adminRole, initialLoginFormState, invalidTokenCode, loginFields, loginRememberField, loginStatusByAuthError, passwordMinLength, resetLinkCallbackParam, resetPasswordFields } from "@/constants/auth";
+import { adminRole, initialLoginFormState, invalidTokenCode, loginFields, loginRememberField, loginStatusByAuthError, newStudentLinkParam, passwordMinLength, resetLinkCallbackParam, resetPasswordFields } from "@/constants/auth";
 import { defaultLocale, type Locale } from "@/i18n/config";
 import type { AuthSessionRecord, ForgotPasswordCopy, ForgotPasswordError, LoginCredentials, LoginErrorLabels, LoginFailureStatus, LoginField, LoginFormLabels, LoginFormState, ResetPasswordCopy, ResetPasswordField, ResetPasswordFormState, SessionUser, SetPasswordCopy } from "@/types/auth";
 import type { NoticeLabels } from "@/types/forms";
@@ -112,4 +112,14 @@ export function welcomeLinkUrl(url: string, locale: Locale) {
   const link = new URL(url);
   link.searchParams.set(resetLinkCallbackParam, localizedHref(locale, "setPassword"));
   return link.toString();
+}
+
+export function resetLinkRedirect(locale: Locale, newStudent: boolean) {
+  const href = localizedHref(locale, "resetPassword");
+  return newStudent ? `${href}?${newStudentLinkParam}=1` : href;
+}
+
+export function isNewStudentLink(url: string) {
+  const callback = new URL(url).searchParams.get(resetLinkCallbackParam) ?? "";
+  return new URL(callback, "http://localhost").searchParams.has(newStudentLinkParam);
 }

@@ -40,7 +40,7 @@ export async function saveUser(userId: number | null, _previous: UserFormState, 
   let welcomeFailed = false;
   if (userId === null && values.sendWelcome) {
     try {
-      await requestPasswordResetLink(values.email, resolveLocale(values.locale));
+      await requestPasswordResetLink(values.email, resolveLocale(values.locale), true);
     } catch (error) {
       console.error("Welcome email failed", error);
       welcomeFailed = true;

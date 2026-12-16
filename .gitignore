@@ -3,6 +3,7 @@
 /out/
 /coverage
 /.worktrees/
+/.capture/
 /src/generated/
 /assets/certificates/
 /.impeccable/

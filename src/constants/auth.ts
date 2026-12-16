@@ -29,6 +29,8 @@ export const passwordMinLength = 8;
 
 export const resetLinkCallbackParam = "callbackURL";
 
+export const newStudentLinkParam = "newStudent";
+
 export const passwordResetTokenSeconds = 60 * 60;
 
 export const welcomeTokenSeconds = 7 * 24 * 60 * 60;

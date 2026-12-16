@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 
 import { APIError } from "better-auth/api";
 import { describe, expect, it } from "vitest";
-import { loginFailureStatus, setPasswordCopy, validateForgotPasswordEmail, validateLoginForm, validateResetPassword, welcomeLinkUrl } from "@/lib/helpers/auth";
+import { isNewStudentLink, loginFailureStatus, resetLinkRedirect, setPasswordCopy, validateForgotPasswordEmail, validateLoginForm, validateResetPassword, welcomeLinkUrl } from "@/lib/helpers/auth";
 import { isLegacyMd5Hash, verifyLegacyMd5 } from "@/lib/helpers/legacy-password";
 import { resetLinkLocale } from "@/lib/helpers/locale";
 import { clientIp, rateLimitKey } from "@/lib/helpers/rate-limit";
@@ -127,5 +127,21 @@ describe("welcome links", () => {
     expect(copy.expired.body).toContain("7 days");
     expect(copy.expired.action).toBe(en.resetPasswordPage.expired.action);
     expect(copy.fields).toEqual(en.resetPasswordPage.fields);
+  });
+});
+
+describe("new student reset links", () => {
+  const betterAuthUrl = (redirectTo: string) => `https://www.synergyqmp.com/api/auth/reset-password/abc123?callbackURL=${encodeURIComponent(redirectTo)}`;
+
+  it("marks only links requested for a new student", () => {
+    expect(isNewStudentLink(betterAuthUrl(resetLinkRedirect("fr", true)))).toBe(true);
+    expect(isNewStudentLink(betterAuthUrl(resetLinkRedirect("en", false)))).toBe(false);
+    expect(isNewStudentLink("https://www.synergyqmp.com/api/auth/reset-password/abc123?callbackURL=")).toBe(false);
+  });
+
+  it("keeps the locale readable and drops the marker from the emailed link", () => {
+    const url = betterAuthUrl(resetLinkRedirect("fr", true));
+    expect(resetLinkLocale(url, { preferredLocale: "en" } as never)).toBe("fr");
+    expect(isNewStudentLink(welcomeLinkUrl(url, "fr"))).toBe(false);
   });
 });
