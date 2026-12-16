@@ -657,6 +657,13 @@
       "button": "Choisir mon mot de passe",
       "fallback": "Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :",
       "ignore": "Si vous ne vous attendiez pas à ce courriel, vous pouvez l'ignorer ou communiquer avec Synergy QMP."
+    },
+    "certificate": {
+      "subject": "Votre certificat Synergy QMP",
+      "greeting": "Bonjour {name},",
+      "body": "Félicitations, vous avez réussi le cours {course}. Votre certificat de réussite et votre carte de poche sont joints à ce courriel en format PDF.",
+      "validity": "Le certificat numéro {number} est valide jusqu'au {date}.",
+      "download": "Vous pouvez télécharger votre certificat de nouveau en tout temps à partir de Mon cours sur synergyqmp.com."
     }
   }
 }

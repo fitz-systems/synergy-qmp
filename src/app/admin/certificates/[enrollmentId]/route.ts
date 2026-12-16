@@ -1,5 +1,5 @@
 import { adminRole } from "@/constants/auth";
-import { getCertificateForEnrollment } from "@/lib/certificate";
+import { getCertificateForEnrollment } from "@/lib/certificate-issue";
 import { renderCertificatePdf } from "@/lib/certificate-pdf";
 import { certificateFileName } from "@/lib/helpers/certificate";
 import { getCurrentUser } from "@/lib/session";

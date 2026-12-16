@@ -1,5 +1,7 @@
+import { after } from "next/server";
 import { examLockNamespace } from "@/constants/student";
 import type { Prisma } from "@/generated/prisma/client";
+import { sendCertificateEmail } from "@/lib/certificate-email";
 import { businessDate, isAnswerCorrect, isAttemptAbandoned, scoreAttempt } from "@/lib/helpers/exam";
 import { prisma } from "@/lib/prisma";
 import type { AttemptScore, StudentEnrollmentRecord } from "@/types/student";
@@ -11,6 +13,14 @@ export async function withEnrollmentLock<T>(enrollmentId: number, work: (tx: Pri
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(${examLockNamespace}::int, ${enrollmentId}::int)`;
     return work(tx);
   }, { timeout: examTransactionTimeoutMs });
+}
+
+async function emailCertificate(enrollmentId: number) {
+  try {
+    await sendCertificateEmail(enrollmentId);
+  } catch (error) {
+    console.error(`Certificate email failed for enrollment ${enrollmentId}`, error);
+  }
 }
 
 export async function finishAttempt(tx: Prisma.TransactionClient, attemptId: number, enrollmentId: number, submittedAt: Date): Promise<AttemptScore | null> {
@@ -26,7 +36,10 @@ export async function finishAttempt(tx: Prisma.TransactionClient, attemptId: num
   await tx.attemptAnswer.updateMany({ where: { attemptId }, data: { isCorrect: false } });
   await tx.attemptAnswer.updateMany({ where: { id: { in: correctIds } }, data: { isCorrect: true } });
   await tx.attempt.update({ where: { id: attemptId }, data: { submittedAt, correctCount: score.correctCount, passed: score.passed } });
-  if (score.passed) await tx.enrollment.updateMany({ where: { id: enrollmentId, passedOn: null }, data: { passedOn: businessDate(submittedAt) } });
+  if (score.passed) {
+    const { count } = await tx.enrollment.updateMany({ where: { id: enrollmentId, passedOn: null }, data: { passedOn: businessDate(submittedAt) } });
+    if (count === 1) after(() => emailCertificate(enrollmentId));
+  }
 
   return score;
 }
