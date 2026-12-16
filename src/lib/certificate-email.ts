@@ -11,7 +11,7 @@ export async function sendCertificateEmail(enrollmentId: number) {
     getCertificateForEnrollment(enrollmentId),
     prisma.enrollment.findUnique({ where: { id: enrollmentId }, select: { user: { select: { email: true, firstName: true } } } })
   ]);
-  if (!certificate || !enrollment) return;
+  if (!certificate || !enrollment) return null;
 
   const locale = certificate.courseLocale;
   const [dict, pdf] = await Promise.all([getDictionaryFor(locale), renderCertificatePdf(certificate)]);
@@ -20,4 +20,5 @@ export async function sendCertificateEmail(enrollmentId: number) {
     ...certificateEmail(dict.emails.certificate, certificate, enrollment.user.firstName),
     attachments: [{ filename: certificateFileName(certificate), content: Buffer.from(pdf) }]
   });
+  return certificate.certificateNumber;
 }

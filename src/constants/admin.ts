@@ -157,6 +157,7 @@ export const auditActionLabels: Record<AuditAction, string> = {
   markedPassed: "Marked passed",
   passCleared: "Cleared pass",
   certificateReissued: "Reissued certificate",
+  certificateEmailed: "Emailed certificate",
   courseUpdated: "Updated course",
   courseMaterialUploaded: "Uploaded course material",
   questionCreated: "Added question",

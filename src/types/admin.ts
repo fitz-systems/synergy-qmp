@@ -425,7 +425,7 @@ export interface UserFormState {
 
 export type AdminActionResult = { ok: true; message?: string } | { ok: false; error: string };
 
-export type AuditAction = "userCreated" | "userUpdated" | "userDeactivated" | "userReactivated" | "passwordResetSent" | "attemptsReset" | "markedPaid" | "markedUnpaid" | "markedPassed" | "passCleared" | "certificateReissued" | "courseUpdated" | "courseMaterialUploaded" | "questionCreated" | "questionUpdated" | "questionDeleted" | "reviewCreated" | "reviewUpdated" | "reviewDeleted" | "usersImported" | "questionsImported" | "distributorCreated" | "distributorUpdated" | "distributorDeleted" | "seatsAdded" | "seatBalanceSet" | "companyCreated" | "companyUpdated" | "companyDeleted" | "companiesMerged" | "companiesImported";
+export type AuditAction = "userCreated" | "userUpdated" | "userDeactivated" | "userReactivated" | "passwordResetSent" | "attemptsReset" | "markedPaid" | "markedUnpaid" | "markedPassed" | "passCleared" | "certificateReissued" | "certificateEmailed" | "courseUpdated" | "courseMaterialUploaded" | "questionCreated" | "questionUpdated" | "questionDeleted" | "reviewCreated" | "reviewUpdated" | "reviewDeleted" | "usersImported" | "questionsImported" | "distributorCreated" | "distributorUpdated" | "distributorDeleted" | "seatsAdded" | "seatBalanceSet" | "companyCreated" | "companyUpdated" | "companyDeleted" | "companiesMerged" | "companiesImported";
 
 export type AuditEntity = "user" | "certificate" | "course" | "question" | "review" | "import" | "distributor" | "company";
 

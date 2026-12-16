@@ -5,7 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { userActionMessages, welcomeFailedParam } from "@/constants/admin";
 import { enrollmentsCacheTag } from "@/constants/cache";
 import { Prisma } from "@/generated/prisma/client";
-import { clearStudentPass, createStudent, markStudentPassed, reissueStudentCertificate, resetStudentAttempts, sendStudentPasswordReset, setStudentActive, setStudentPaid, updateStudent } from "@/lib/admin-user-mutations";
+import { clearStudentPass, createStudent, emailStudentCertificate, markStudentPassed, reissueStudentCertificate, resetStudentAttempts, sendStudentPasswordReset, setStudentActive, setStudentPaid, updateStudent } from "@/lib/admin-user-mutations";
 import { adminUserHref, parseDateInput, readUserForm, validateUserForm } from "@/lib/helpers/admin";
 import { readFormString } from "@/lib/helpers/forms";
 import { resolveLocale } from "@/lib/helpers/locale";
@@ -85,6 +85,10 @@ export async function markPassed(userId: number, formData: FormData) {
 
 export async function clearPass(userId: number) {
   return runUserAction(userId, (adminId) => clearStudentPass(adminId, userId));
+}
+
+export async function emailCertificate(userId: number) {
+  return runUserAction(userId, (adminId) => emailStudentCertificate(adminId, userId));
 }
 
 export async function reissueCertificate(userId: number) {

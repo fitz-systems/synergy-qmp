@@ -5,6 +5,7 @@ import { withEnrollmentLock } from "@/lib/attempts";
 import { hasPassword } from "@/lib/accounts";
 import { applySeatMove } from "@/lib/admin-distributor-mutations";
 import { recordAudit } from "@/lib/audit";
+import { sendCertificateEmail } from "@/lib/certificate-email";
 import { changeDetails, formatAdminDate, fullName, positiveIdOf, userChanges } from "@/lib/helpers/admin";
 import { seatMove } from "@/lib/helpers/admin-distributors";
 import { certificateNumber } from "@/lib/helpers/certificate";
@@ -140,6 +141,26 @@ export async function sendStudentPasswordReset(adminId: number, userId: number):
 
   await recordAudit(prisma, { adminId, action: "passwordResetSent", entity: "user", entityId: userId, entityLabel: fullName(user), details: `${welcome ? "Welcome email" : "Password reset"} sent to ${user.email}` });
   return { ok: true, message: welcome ? userActionMessages.welcomeSent : userActionMessages.resetSent }
+}
+
+export async function emailStudentCertificate(adminId: number, userId: number): Promise<AdminActionResult> {
+  const user = await findStudent(prisma, userId);
+  if (!user) return { ok: false, error: userActionMessages.notFound }
+  const enrollment = user.enrollments[0];
+  if (!enrollment) return { ok: false, error: userActionMessages.noEnrollment }
+  if (!enrollment.passedOn) return { ok: false, error: userActionMessages.notPassed }
+
+  let number: string | null;
+  try {
+    number = await sendCertificateEmail(enrollment.id);
+  } catch (error) {
+    console.error("Admin certificate email failed", error);
+    return { ok: false, error: userActionMessages.emailFailed }
+  }
+  if (!number) return { ok: false, error: userActionMessages.notPassed }
+
+  await recordAudit(prisma, { adminId, action: "certificateEmailed", entity: "certificate", entityId: enrollment.id, entityLabel: number, details: `Sent to ${user.email}` });
+  return { ok: true, message: `${auditActionLabels.certificateEmailed} to ${user.email}.` }
 }
 
 export async function setStudentActive(adminId: number, userId: number, active: boolean): Promise<AdminActionResult> {

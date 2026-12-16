@@ -2,8 +2,8 @@ import Link from "next/link";
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Award, Check, CircleAlert, Download, KeyRound, Pencil, RefreshCw, RotateCcw, Undo2, UserCheck, UserX, X } from "lucide-react";
-import { clearPass, markPassed, reissueCertificate, resetAttempts, sendPasswordReset, setPaid, setUserActive } from "@/app/admin/(panel)/users/actions";
+import { Award, Check, CircleAlert, Download, KeyRound, Mail, Pencil, RefreshCw, RotateCcw, Undo2, UserCheck, UserX, X } from "lucide-react";
+import { clearPass, emailCertificate, markPassed, reissueCertificate, resetAttempts, sendPasswordReset, setPaid, setUserActive } from "@/app/admin/(panel)/users/actions";
 import { AdminActionButton, AdminConfirmAction } from "@/components/admin/admin-actions";
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { StatusBadge, ToggleBadge } from "@/components/admin/admin-table-parts";
@@ -159,6 +159,13 @@ export default async function AdminUserPage({ params, searchParams }: PageProps<
                 {current.certificateIssuedAt && <p className="text-xs text-muted-foreground">Issued {formatAdminDateTime(current.certificateIssuedAt)}</p>}
                 <div className="flex flex-wrap gap-2">
                   <Button variant="outline" size="sm" asChild><a href={adminCertificateHref(current.id)} download><Download/>Download PDF</a></Button>
+                  <AdminConfirmAction
+                    action={emailCertificate.bind(null, user.id)}
+                    trigger={<Button variant="outline" size="sm"><Mail/>Email certificate</Button>}
+                    title="Email the certificate?"
+                    description={`The certificate PDF is sent to ${user.email} in the course's language.`}
+                    confirmLabel="Send email"
+                  />
                   <AdminConfirmAction
                     action={reissueCertificate.bind(null, user.id)}
                     trigger={<Button variant="outline" size="sm"><RefreshCw/>Reissue</Button>}
